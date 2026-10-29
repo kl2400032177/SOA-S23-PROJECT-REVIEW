@@ -7,6 +7,7 @@ import com.klu.room.entity.Room;
 import com.klu.room.service.RoomService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +24,12 @@ public class RoomController {
 
     private final RoomService roomService;
 
+    @Value("${server.port}")
+    private String serverPort;
+
     @PostMapping
     public ResponseEntity<Room> createRoom(@Valid @RequestBody RoomRequest request) {
-        Room room = roomService.createRoom(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(room);
+        return ResponseEntity.status(HttpStatus.CREATED).body(roomService.createRoom(request));
     }
 
     @GetMapping
@@ -34,12 +37,28 @@ public class RoomController {
         if (propertyId != null) {
             return ResponseEntity.ok(roomService.getRoomsByProperty(propertyId));
         }
-        return ResponseEntity.ok(roomService.getRoomsByProperty(null) == null ? List.of() : List.of());
+        return ResponseEntity.ok(roomService.getAllRooms());
+    }
+
+    @GetMapping("/instance")
+    public ResponseEntity<Map<String, String>> instance() {
+        return ResponseEntity.ok(Map.of("service", "room-service", "port", serverPort));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Room> getRoom(@PathVariable Long id) {
         return ResponseEntity.ok(roomService.getRoom(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Room> updateRoom(@PathVariable Long id, @Valid @RequestBody RoomRequest request) {
+        return ResponseEntity.ok(roomService.updateRoom(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> deleteRoom(@PathVariable Long id) {
+        roomService.deleteRoom(id);
+        return ResponseEntity.ok(Map.of("status", "deleted"));
     }
 
     @GetMapping("/{id}/availability")

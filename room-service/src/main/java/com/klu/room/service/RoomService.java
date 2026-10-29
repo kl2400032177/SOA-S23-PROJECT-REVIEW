@@ -8,6 +8,7 @@ import com.klu.room.repository.BlockedDateRepository;
 import com.klu.room.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -42,6 +43,21 @@ public class RoomService {
                 .orElseThrow(() -> new IllegalArgumentException("Room not found: " + id));
     }
 
+    public Room updateRoom(Long id, RoomRequest request) {
+        Room room = getRoom(id);
+        room.setPropertyId(request.getPropertyId());
+        room.setPropertyName(request.getPropertyName());
+        room.setRoomType(request.getRoomType());
+        room.setPricePerNight(request.getPricePerNight());
+        room.setCapacity(request.getCapacity());
+        return roomRepository.save(room);
+    }
+
+    public void deleteRoom(Long id) {
+        Room room = getRoom(id);
+        roomRepository.delete(room);
+    }
+
     public boolean isAvailable(Long roomId, LocalDate checkIn, LocalDate checkOut) {
         if (!checkOut.isAfter(checkIn)) {
             throw new IllegalArgumentException("checkOut must be after checkIn");
@@ -63,6 +79,7 @@ public class RoomService {
         blockedDateRepository.save(block);
     }
 
+    @Transactional
     public void releaseDates(Long bookingId) {
         blockedDateRepository.deleteByBookingId(bookingId);
     }

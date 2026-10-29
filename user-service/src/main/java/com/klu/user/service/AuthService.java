@@ -22,15 +22,12 @@ public class AuthService {
             throw new IllegalArgumentException("A user with this email already exists");
         }
 
-        String role = (request.getRole() == null || request.getRole().isBlank())
-                ? "GUEST"
-                : request.getRole().toUpperCase();
-
         User user = new User();
         user.setName(request.getName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(role);
+        // Self-registration is always GUEST. Admins are provisioned by the system.
+        user.setRole("GUEST");
 
         return userRepository.save(user);
     }
